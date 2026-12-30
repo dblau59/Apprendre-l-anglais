@@ -1,4 +1,5 @@
 const STORAGE_KEY = "england_go_state_v1";
+const WORKER_URL = "https://england-go-ai.d-blau59.workers.dev";
 
 const DEFAULT_SURVIVAL_KIT = [
   { en: "Sorry, could you speak a bit slower, please?", fr: "Désolé, pouvez-vous parler un peu plus lentement ?" },
@@ -28,7 +29,6 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  // Option : brancher ici ta sauvegarde Firebase / Supabase
   renderDashboard();
 }
 
@@ -109,14 +109,34 @@ document.getElementById("word-form").addEventListener("submit", (e) => {
   saveState();
 });
 
-// --- Chat Jeu de rôle (branche ici ton endpoint IA / Cloudflare Worker) ---
+// --- Chat Jeu de rôle IA (Cloudflare Worker + Gemini) ---
 const chatBox = document.getElementById("chat-box");
+
 function addChatMsg(role, text) {
   const div = document.createElement("div");
   div.className = `msg ${role}`;
   div.textContent = text;
   chatBox.appendChild(div);
   chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function askCoachAI(message) {
+  const res = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      scenario: document.getElementById("scenario-select").value,
+      level: state.cefrLevel,
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Erreur serveur (${res.status})`);
+  }
+
+  const data = await res.json();
+  return data.reply;
 }
 
 document.getElementById("btn-new-chat").addEventListener("click", () => {
@@ -128,23 +148,43 @@ document.getElementById("btn-new-chat").addEventListener("click", () => {
     shop: "Hi there! Can I help you find anything?",
     hotel: "Welcome! Do you have a reservation?"
   };
-  addChatMsg("ai", starters[scenario] || starters.pub);
-  speakGB(starters[scenario] || starters.pub);
+  const firstMsg = starters[scenario] || starters.pub;
+  addChatMsg("ai", firstMsg);
+  speakGB(firstMsg);
 });
 
 document.getElementById("chat-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const input = document.getElementById("chat-input");
+  const submitBtn = e.target.querySelector('button[type="submit"]');
   const text = input.value.trim();
   if (!text) return;
+
   input.value = "";
   addChatMsg("user", text);
 
-  // Remplace cette réponse simulée par un appel fetch() vers ton backend/worker Gemini
-  const reply = "Great! Anything else? (Branche ton endpoint API IA ici pour des corrections en direct.)";
-  addChatMsg("ai", reply);
-  state.xp += 10;
-  saveState();
+  // Évite les doubles clics sur mobile pendant la réponse
+  submitBtn.disabled = true;
+  submitBtn.textContent = "...";
+
+  try {
+    const reply = await askCoachAI(text);
+    addChatMsg("ai", reply);
+    state.xp += 10;
+    saveState();
+
+    // Lit la réponse à voix haute (mode britannique)
+    speakGB(reply);
+  } catch (err) {
+    console.error(err);
+    addChatMsg(
+      "ai",
+      "Oups, impossible de joindre le coach IA pour le moment. Vérifie ta connexion ou ta clé GEMINI_API_KEY sur Cloudflare."
+    );
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Envoyer";
+  }
 });
 
 // --- Micro (Web Speech API) ---
@@ -206,4 +246,5 @@ document.getElementById("btn-start-test").addEventListener("click", () => {
 });
 
 // Initialisation
+renderDashboard();
 renderDashboard();
