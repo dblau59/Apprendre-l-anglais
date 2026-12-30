@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>England Go! — Coach Anglais A1 → C2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Navigation PC / Mobile -->
+    <nav class="nav">
+      <div class="brand">England Go!</div>
+      <div class="nav-links">
+        <button class="nav-btn active" data-tab="dashboard">Accueil</button>
+        <button class="nav-btn" data-tab="roleplay">Jeu de rôle IA</button>
+        <button class="nav-btn" data-tab="tests">Tests (A1→C2)</button>
+        <button class="nav-btn" data-tab="kit">Kit de survie</button>
+        <button class="nav-btn" data-tab="notebook">Carnet</button>
+      </div>
+    </nav>
+
+    <main class="content">
+      <!-- TABLEAU DE BORD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <h1>Bienvenue dans England Go!</h1>
+        <p class="subtitle">Pratique l'anglais britannique au quotidien avant ton prochain voyage.</p>
+
+        <div class="stats-grid">
+          <div class="card">
+            <span class="label">Niveau estimé</span>
+            <strong id="stat-level">A1</strong>
+          </div>
+          <div class="card">
+            <span class="label">XP total</span>
+            <strong id="stat-xp">0</strong>
+          </div>
+          <div class="card">
+            <span class="label">Série</span>
+            <strong id="stat-streak">1 jour</strong>
+          </div>
+          <div class="card">
+            <span class="label">Mots maîtrisés</span>
+            <strong id="stat-words">0</strong>
+          </div>
+        </div>
+
+        <div class="card cefr-bar-card">
+          <h3>Progression CECRL</h3>
+          <div class="cefr-steps" id="cefr-steps">
+            <span data-lvl="A1">A1</span>
+            <span data-lvl="A2">A2</span>
+            <span data-lvl="B1">B1</span>
+            <span data-lvl="B2">B2</span>
+            <span data-lvl="C1">C1</span>
+            <span data-lvl="C2">C2</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- JEU DE RÔLE IA -->
+      <section id="tab-roleplay" class="tab-panel">
+        <h2>Jeu de rôle IA (Angleterre)</h2>
+        <div class="toolbar">
+          <select id="scenario-select">
+            <option value="pub">Au pub (commander)</option>
+            <option value="station">À la gare (train / quai)</option>
+            <option value="shop">En magasin (payer / taille)</option>
+            <option value="hotel">À l'hôtel (check-in)</option>
+          </select>
+          <button id="btn-new-chat" class="btn secondary">Nouvelle scène</button>
+        </div>
+
+        <div id="chat-box" class="chat-box"></div>
+
+        <form id="chat-form" class="chat-input-row">
+          <input id="chat-input" type="text" placeholder="Réponds en anglais..." autocomplete="off" />
+          <button type="button" id="btn-mic" class="btn secondary" title="Parler en anglais">Micro</button>
+          <button type="submit" class="btn primary">Envoyer</button>
+        </form>
+      </section>
+
+      <!-- TESTS DE NIVEAU -->
+      <section id="tab-tests" class="tab-panel">
+        <h2>Test de niveau (A1 → C2)</h2>
+        <div class="toolbar">
+          <select id="test-length">
+            <option value="5">Test rapide (5 questions)</option>
+            <option value="8">Test complet (8 questions)</option>
+          </select>
+          <button id="btn-start-test" class="btn primary">Lancer un test</button>
+        </div>
+
+        <div id="test-container" class="card hidden"></div>
+        <div class="card">
+          <h3>Historique des tests</h3>
+          <ul id="test-history" class="history-list"></ul>
+        </div>
+      </section>
+
+      <!-- KIT DE SURVIE -->
+      <section id="tab-kit" class="tab-panel">
+        <h2>Kit de survie (en-GB)</h2>
+        <div id="kit-list" class="kit-grid"></div>
+      </section>
+
+      <!-- CARNET DE MÉMOIRE -->
+      <section id="tab-notebook" class="tab-panel">
+        <h2>Carnet de mots</h2>
+        <form id="word-form" class="toolbar">
+          <input id="word-en" type="text" placeholder="Mot / phrase en anglais" required />
+          <input id="word-fr" type="text" placeholder="Traduction française" required />
+          <button type="submit" class="btn primary">Ajouter</button>
+        </form>
+        <div id="notebook-list" class="kit-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- app.js en module si tu utilises Firebase/SDK moderne -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
